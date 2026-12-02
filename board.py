@@ -256,7 +256,7 @@ def home():
         for k in KABAMBE_LIST:
             p = kab_earned[k] - kab_spent[k]
             kab_rows += f"<tr><td><b>{k}</b><br><small>Buy {buy_prices.get(f'Button_{k}',0)} | Sell {sell_prices.get(f'Button_{k}',0)}</small></td><td>{kab_count[k]}</td><td>{kab_spent[k]:.0f}</td><td>{kab_earned[k]:.0f}</td><td style='color:{'#27ae60' if p>=0 else '#e74c3c'};font-weight:bold'>{p:.0f}</td><td><a href='/?type=Button&kab={k}'>View →</a></td></tr>"
-              filtered = [b for b in boards if b[1] == sel_type]
+            filtered = [b for b in boards if b[1] == sel_type]
     if sel_type == "Smartphone" and sel_gb: filtered = [b for b in filtered if b[2] == sel_gb]
     if sel_type == "Smartphone" and sel_ic and sel_gb in ["64","128","256"]: filtered = [b for b in filtered if b[3] == sel_ic]
     if sel_type == "Button" and sel_kab: filtered = [b for b in filtered if b[3] == sel_kab]
