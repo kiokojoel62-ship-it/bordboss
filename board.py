@@ -201,6 +201,7 @@ def home():
     chk = need_login()
     if chk: return chk
     boards = load_boards_safe(); sales = load_sales(); prices = load_prices()
+    filtered = boards
     buy_prices = prices["buy"]; sell_prices = prices["sell"]
     sel_type = request.args.get("type", "Smartphone"); sel_gb = request.args.get("gb", ""); sel_ic = request.args.get("ic", ""); sel_kab = request.args.get("kab", "")
     smart_boards = [b for b in boards if b[1] == "Smartphone"]; button_boards = [b for b in boards if b[1] == "Button"]
