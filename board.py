@@ -96,15 +96,23 @@ def parse_d(s):
                 p=line.strip().split("|")
                 if len(p)>=7 and p[1] in ("Smartphone","Button"): items.append(p)
     return items
+
 def load_sales():
-    items = []
+    d = db_get("board_sales.txt")
+    if d:
+        items=[]
+        for line in d.splitlines():
+            p = line.strip().split("|")
+            if len(p) >= 8: items.append(p)
+            elif len(p) >= 9: items.append(p)
+        return items
+    items=[]
     if os.path.exists(SALES_FILE):
         with open(SALES_FILE) as f:
             for line in f:
                 p = line.strip().split("|")
-                if len(p) == 8: items.append(p)
-                elif len(p) == 7: items.append([p[0],"Smartphone",p[1],p[2],p[3],p[4],p[5],p[6]])
-                elif len(p) == 9: items.append([p[0],"Smartphone",p[1],p[2],p[3],p[4],p[5],p[8]])
+                if len(p) >= 8: items.append(p)
+                elif len(p) >= 9: items.append(p)
     return items
 def need_login():
     if not session.get("logged"): return redirect("/login")
