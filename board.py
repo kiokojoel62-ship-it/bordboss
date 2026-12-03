@@ -27,6 +27,23 @@ def db_set(key, val):
     except: pass
 
 app = Flask(__name__)
+@app.before_request
+def _load_from_db():
+    try:
+        for key, path in [("boards.txt", BOARDS_FILE), ("board_sales.txt", SALES_FILE), ("prices.json", PRICES_FILE)]:
+            d = db_get(key)
+            if d is not None:
+                with open(path, "w") as f: f.write(d)
+    except: pass
+
+@app.after_request
+def _save_to_db(response):
+    try:
+        for key, path in [("boards.txt", BOARDS_FILE), ("board_sales.txt", SALES_FILE), ("prices.json", PRICES_FILE)]:
+            if os.path.exists(path):
+                with open(path) as f: db_set(key, f.read())
+    except: pass
+    return response
 app.secret_key = "board-boss-123"
 BOARDS_FILE = "boards.txt"
 SALES_FILE = "board_sales.txt"
