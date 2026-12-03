@@ -3,6 +3,28 @@ import os
 from datetime import date, timedelta
 import json
 from io import BytesIO
+import psycopg2
+DATABASE_URL = os.environ.get("DATABASE_URL")
+def db_get(key):
+    if not DATABASE_URL: return None
+    try:
+        c = psycopg2.connect(DATABASE_URL)
+        cur = c.cursor()
+        cur.execute("CREATE TABLE IF NOT EXISTS boards_store (id TEXT PRIMARY KEY, data TEXT)")
+        cur.execute("SELECT data FROM boards_store WHERE id=%s", (key,))
+        r = cur.fetchone()
+        cur.close(); c.close()
+        return r[0] if r else None
+    except: return None
+def db_set(key, val):
+    if not DATABASE_URL: return
+    try:
+        c = psycopg2.connect(DATABASE_URL)
+        cur = c.cursor()
+        cur.execute("CREATE TABLE IF NOT EXISTS boards_store (id TEXT PRIMARY KEY, data TEXT)")
+        cur.execute("INSERT INTO boards_store (id, data) VALUES (%s,%s) ON CONFLICT (id) DO UPDATE SET data=EXCLUDED.data", (key, val))
+        c.commit(); cur.close(); c.close()
+    except: pass
 
 app = Flask(__name__)
 app.secret_key = "board-boss-123"
@@ -42,27 +64,37 @@ DEFAULT_SELL = {
 }
 
 def load_prices():
+    d = db_get("prices.json")
+    if d:
+        try: return json.loads(d)
+        except: pass
     if os.path.exists(PRICES_FILE):
         try:
             with open(PRICES_FILE) as f: return json.load(f)
         except: pass
     return {"buy": DEFAULT_PRICES.copy(), "sell": DEFAULT_SELL.copy()}
 def save_prices(prices):
-    with open(PRICES_FILE, "w") as f: json.dump(prices, f)
+    db_set("prices.json", json.dumps(prices))
+    with open(PRICES_FILE, "w") as f: json.dump(prices, f)        
 def parse_d(s):
     try:
         y,m,d = map(int, s.split("-")); return date(y,m,d)
     except: return date.today()
-def load_boards_safe():
-    items = []
+        
+    def load_boards_safe():
+    d = db_get("boards.txt")
+    if d:
+        items=[]
+        for line in d.splitlines():
+            p=line.strip().split("|")
+            if len(p)>=7 and p[1] in ("Smartphone","Button"): items.append(p)
+        return items
+    items=[]
     if os.path.exists(BOARDS_FILE):
         with open(BOARDS_FILE) as f:
             for line in f:
-                p = line.strip().split("|")
-                if len(p) == 7 and p[1] in ["Smartphone","Button"]: items.append(p)
-                elif len(p) == 7: items.append([p[0],"Smartphone",p[2],p[3],p[4],p[5],p[6]])
-                elif len(p) == 9: items.append([p[0],"Smartphone",p[2],p[3],p[4],p[5],p[8]])
-                elif len(p) == 10: items.append([p[0],"Smartphone",p[3],p[4],p[5],p[6],p[9]])
+                p=line.strip().split("|")
+                if len(p)>=7 and p[1] in ("Smartphone","Button"): items.append(p)
     return items
 def load_sales():
     items = []
