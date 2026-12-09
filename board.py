@@ -121,17 +121,26 @@ def load_sales():
         return []
 
 def load_prices():
+    data = None
     try:
         d = db_get("prices.json")
-        if d is not None:
-            return json.loads(d)
+        if d is not None and d.strip() != "":
+            data = json.loads(d)
     except:
         pass
-    try:
-        with open(PRICES_FILE) as f:
-            return json.load(f)
-    except:
-        return {}
+    if data is None:
+        try:
+            with open(PRICES_FILE) as f:
+                data = json.load(f)
+        except:
+            data = {}
+    if not isinstance(data, dict):
+        data = {}
+    if "buy" not in data:
+        data["buy"] = {}
+    if "sell" not in data:
+        data["sell"] = {}
+    return data
 load_boards_safe = load_boards
 load_sales_safe = load_sales
 load_prices_safe = load_prices        
