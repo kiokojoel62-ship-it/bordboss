@@ -84,16 +84,54 @@ DEFAULT_SELL = {
     "Button_Original": 220, "Button_Black": 150, "Button_China": 80
 }
 
+def load_boards():
+    try:
+        d = db_get("boards.txt")
+        if d is not None:
+            boards = []
+            for line in d.splitlines():
+                p = line.strip().split("|")
+                if len(p) >= 4:
+                    boards.append({"name": p[0], "code": p[1], "category": p[2], "stock": int(p[3])})
+            return boards
+    except:
+        pass
+    boards = []
+    try:
+        with open(BOARDS_FILE) as f:
+            for line in f:
+                p = line.strip().split("|")
+                if len(p) >= 4:
+                    boards.append({"name": p[0], "code": p[1], "category": p[2], "stock": int(p[3])})
+    except:
+        pass
+    return boards
+
+def load_sales():
+    try:
+        d = db_get("board_sales.txt")
+        if d is not None:
+            return d.splitlines()
+    except:
+        pass
+    try:
+        with open(SALES_FILE) as f:
+            return f.read().splitlines()
+    except:
+        return []
+
 def load_prices():
-    d = db_get("prices.json")
-    if d:
-        try: return json.loads(d)
-        except: pass
-    if os.path.exists(PRICES_FILE):
-        try:
-            with open(PRICES_FILE) as f: return json.load(f)
-        except: pass
-    return {"buy": DEFAULT_PRICES.copy(), "sell": DEFAULT_SELL.copy()}
+    try:
+        d = db_get("prices.json")
+        if d is not None:
+            return json.loads(d)
+    except:
+        pass
+    try:
+        with open(PRICES_FILE) as f:
+            return json.load(f)
+    except:
+        return {}
 def save_prices(prices):
     db_set("prices.json", json.dumps(prices))
     with open(PRICES_FILE, "w") as f: json.dump(prices, f)        
@@ -102,31 +140,6 @@ def parse_d(s):
         y,m,d = map(int, s.split("-")); return date(y,m,d)
     except: return date.today()
         
-    def load_boards_safe():
-    d = db_get("boards.txt")
-    if d:
-        items=[]
-        for line in d.splitlines():
-            p=line.strip().split("|")
-            if len(p)>=7 and p[1] in ("Smartphone","Button"): items.append(p)
-        return items
-    items=[]
-    if os.path.exists(BOARDS_FILE):
-        with open(BOARDS_FILE) as f:
-            for line in f:
-                p=line.strip().split("|")
-                if len(p)>=7 and p[1] in ("Smartphone","Button"): items.append(p)
-    return items
-
-def load_sales():
-    d = db_get("board_sales.txt")
-    if d:
-        items=[]
-        for line in d.splitlines():
-            p = line.strip().split("|")
-            if len(p) >= 8: items.append(p)
-            elif len(p) >= 9: items.append(p)
-        return items
     items=[]
     if os.path.exists(SALES_FILE):
         with open(SALES_FILE) as f:
