@@ -32,7 +32,7 @@ def _load_from_db():
     try:
         for key, path in [("boards.txt", BOARDS_FILE), ("board_sales.txt", SALES_FILE), ("prices.json", PRICES_FILE)]:
             d = db_get(key)
-            if d is not None:
+            if d is not None and d.strip() != "":
                 with open(path, "w") as f:
                     f.write(d)
     except:
