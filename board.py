@@ -132,6 +132,9 @@ def load_prices():
             return json.load(f)
     except:
         return {}
+load_boards_safe = load_boards
+load_sales_safe = load_sales
+load_prices_safe = load_prices        
 def save_prices(prices):
     db_set("prices.json", json.dumps(prices))
     with open(PRICES_FILE, "w") as f: json.dump(prices, f)        
