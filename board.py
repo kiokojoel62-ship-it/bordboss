@@ -108,17 +108,28 @@ def load_boards():
     return boards
 
 def load_sales():
+    lines = []
     try:
         d = db_get("board_sales.txt")
-        if d is not None:
-            return d.splitlines()
+        if d is not None and d.strip() != "":
+            lines = d.splitlines()
     except:
         pass
-    try:
-        with open(SALES_FILE) as f:
-            return f.read().splitlines()
-    except:
-        return []
+    if not lines:
+        try:
+            with open(SALES_FILE) as f:
+                lines = f.read().splitlines()
+        except:
+            lines = []
+    result = []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split("|")
+        if len(parts) >= 8:
+            result.append(parts)
+    return result
 
 def load_prices():
     data = None
