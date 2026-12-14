@@ -85,27 +85,30 @@ DEFAULT_SELL = {
 }
 
 def load_boards():
+    lines = []
     try:
         d = db_get("boards.txt")
-        if d is not None:
-            boards = []
-            for line in d.splitlines():
-                p = line.strip().split("|")
-                if len(p) >= 4:
-                    boards.append({"name": p[0], "code": p[1], "category": p[2], "stock": int(p[3])})
-            return boards
+        if d is not None and d.strip() != "":
+            lines = d.splitlines()
     except:
         pass
-    boards = []
-    try:
-        with open(BOARDS_FILE) as f:
-            for line in f:
-                p = line.strip().split("|")
-                if len(p) >= 4:
-                    boards.append({"name": p[0], "code": p[1], "category": p[2], "stock": int(p[3])})
-    except:
-        pass
-    return boards
+    if not lines:
+        try:
+            with open(BOARDS_FILE) as f:
+                lines = f.read().splitlines()
+        except:
+            lines = []
+    result = []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split("|")
+        # pad to at least 6 fields so b[1], b[2] etc never crash
+        while len(parts) < 6:
+            parts.append("")
+        result.append(parts)
+    return result
 
 def load_sales():
     lines = []
